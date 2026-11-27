@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>✦ 你们是什么类型的CP？ ✦</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --pink: #ff6b9d;
+  --purple: #c084fc;
+  --deep: #4a2a5a;
+  --glass: rgba(255, 255, 255, 0.55);
+}
+
+html, body { min-height: 100vh; font-family: "PingFang SC", "Microsoft YaHei", sans-serif; color: var(--deep); }
+
+body {
+  background: linear-gradient(135deg, #ffd6e8, #e9d5ff, #ffc2d9, #f5d0fe);
+  background-size: 400% 400%;
+  animation: flow 18s ease infinite;
+  display: flex; justify-content: center; padding: 20px;
+  overflow-x: hidden; position: relative;
+}
+
+@keyframes flow { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+.starfield { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.star { position: absolute; color: #fff; animation: twinkle 3s ease-in-out infinite; text-shadow: 0 0 8px rgba(255,255,255,0.9), 0 0 16px var(--pink); }
+@keyframes twinkle { 0%, 100% { opacity: 0.2; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.2); } }
+
+.moon { position: fixed; top: 30px; right: 40px; font-size: 48px; z-index: 0; animation: float 6s ease-in-out infinite; filter: drop-shadow(0 0 20px rgba(255,215,0,0.6)); }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+
+.app { width: 100%; max-width: 560px; position: relative; z-index: 1; }
+
+.page { display: none; flex-direction: column; align-items: center; text-align: center; padding-top: 30px; animation: fadeIn 0.6s ease; }
+.page.active { display: flex; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+.magic-card {
+  background: var(--glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border: 1.5px solid rgba(255,255,255,0.8); border-radius: 28px; padding: 36px 28px;
+  box-shadow: 0 12px 40px rgba(192,132,252,0.25), 0 0 60px rgba(255,107,157,0.15), inset 0 0 40px rgba(255,255,255,0.3);
+  width: 100%;
+}
+
+.title { font-size: 1.8rem; color: var(--deep); margin-bottom: 10px; letter-spacing: 2px; text-shadow: 0 2px 12px rgba(255,107,157,0.4); }
+.title .sparkle { color: var(--pink); filter: drop-shadow(0 0 6px var(--pink)); }
+.subtitle { color: #7a5a8a; font-size: 0.95rem; line-height: 1.8; margin-bottom: 28px; }
+
+.mode-btn {
+  display: block; width: 100%; margin-bottom: 14px; padding: 18px 22px;
+  border: 1.5px solid rgba(255,255,255,0.8); border-radius: 20px;
+  background: rgba(255,255,255,0.75); backdrop-filter: blur(8px);
+  cursor: pointer; text-align: left; transition: all 0.25s; font-family: inherit;
+  position: relative;
+}
+.mode-btn:hover { transform: translateX(6px); background: #fff; border-color: var(--pink); box-shadow: 0 8px 28px rgba(255,107,157,0.3); }
+.mode-emoji { font-size: 1.8rem; margin-right: 10px; vertical-align: middle; }
+.mode-name { font-size: 1.1rem; font-weight: bold; color: var(--pink); letter-spacing: 1px; }
+.mode-desc { display: block; font-size: 0.85rem; color: #9a80aa; margin-top: 6px; margin-left: 52px; }
+
+.name-input {
+  width: 100%; max-width: 300px; padding: 14px 18px; font-size: 1rem;
+  border: 2px solid rgba(255,107,157,0.4); border-radius: 16px;
+  background: rgba(255,255,255,0.85); outline: none; text-align: center; color: var(--deep);
+  transition: all 0.3s; font-family: inherit;
+}
+.name-input:focus { border-color: var(--pink); box-shadow: 0 0 0 4px rgba(255,107,157,0.2), 0 0 20px rgba(255,107,157,0.3); background: #fff; }
+.name-input::placeholder { color: #b8a0c8; }
+
+.x-mark { color: var(--pink); font-size: 1.4rem; margin: 12px 0; animation: pulse 2s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+
+.main-btn {
+  margin-top: 26px; padding: 14px 50px; font-size: 1.05rem; color: #fff;
+  background: linear-gradient(135deg, var(--pink), var(--purple));
+  border: none; border-radius: 999px; cursor: pointer;
+  box-shadow: 0 6px 24px rgba(255,107,157,0.45), 0 0 40px rgba(192,132,252,0.3);
+  transition: all 0.2s; font-family: inherit; letter-spacing: 2px;
+}
+.main-btn:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 10px 32px rgba(255,107,157,0.55), 0 0 50px rgba(192,132,252,0.45); }
+.main-btn.ghost { background: rgba(255,255,255,0.5); color: var(--pink); border: 1.5px solid var(--pink); box-shadow: 0 4px 16px rgba(255,107,157,0.2); margin-top: 16px; }
+
+.hint { color: #e85a8a; font-size: 0.85rem; margin-top: 12px; min-height: 1.2em; }
+
+.show-list { display: flex; flex-direction: column; gap: 14px; width: 100%; }
+.show-card {
+  padding: 18px 22px; border: 1.5px solid rgba(255,255,255,0.8); border-radius: 20px;
+  background: rgba(255,255,255,0.75); backdrop-filter: blur(8px);
+  cursor: pointer; text-align: left; transition: all 0.25s;
+  display: flex; flex-direction: column; gap: 4px; font-family: inherit;
+  position: relative; overflow: hidden;
+}
+.show-card::before { content: "🪄"; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 1.4rem; opacity: 0.5; transition: all 0.25s; }
+.show-card:hover { transform: translateX(6px); background: #fff; border-color: var(--pink); box-shadow: 0 8px 28px rgba(255,107,157,0.3); }
+.show-card:hover::before { opacity: 1; transform: translateY(-50%) rotate(-20deg) scale(1.2); }
+.show-name { font-size: 1.1rem; font-weight: bold; color: var(--pink); letter-spacing: 1px; }
+.show-desc { font-size: 0.85rem; color: #9a80aa; }
+
+.quiz-top { width: 100%; text-align: left; margin-bottom: 20px; }
+.progress { color: #fff; font-size: 0.85rem; background: linear-gradient(135deg, var(--pink), var(--purple)); padding: 5px 16px; border-radius: 999px; box-shadow: 0 2px 12px rgba(255,107,157,0.4); letter-spacing: 1px; }
+
+.question {
+  color: var(--deep); font-size: 1.1rem; line-height: 1.9; margin-bottom: 24px;
+  white-space: pre-line; font-weight: 600; background: var(--glass);
+  backdrop-filter: blur(12px); padding: 20px 22px; border-radius: 20px;
+  border: 1.5px solid rgba(255,255,255,0.8); box-shadow: 0 6px 24px rgba(192,132,252,0.2);
+  width: 100%; text-align: left;
+}
+
+.options { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+.option {
+  padding: 15px 20px; border: 1.5px solid rgba(255,255,255,0.8); border-radius: 16px;
+  background: rgba(255,255,255,0.75); backdrop-filter: blur(8px);
+  font-size: 0.95rem; line-height: 1.6; color: var(--deep);
+  cursor: pointer; text-align: left; transition: all 0.2s; font-family: inherit;
+}
+.option:hover { background: #fff; border-color: var(--pink); transform: translateX(6px); box-shadow: 0 6px 20px rgba(255,107,157,0.25); }
+
+.result-couple {
+  color: var(--deep); font-size: 1.1rem; margin-bottom: 18px; letter-spacing: 2px; font-weight: 600;
+  background: rgba(255,255,255,0.6); padding: 8px 24px; border-radius: 999px; backdrop-filter: blur(8px);
+}
+
+.result-card {
+  width: 100%; background: var(--glass); backdrop-filter: blur(20px);
+  border: 2px solid rgba(255,255,255,0.9); border-radius: 32px; padding: 36px 28px;
+  box-shadow: 0 16px 50px rgba(192,132,252,0.35), 0 0 80px rgba(255,107,157,0.2), inset 0 0 60px rgba(255,255,255,0.4);
+  position: relative;
+}
+.result-card::before { content: ""; position: absolute; top: -30px; left: 50%; transform: translateX(-50%); width: 120px; height: 120px; background: radial-gradient(circle, rgba(255,215,0,0.4), transparent 70%); border-radius: 50%; filter: blur(10px); z-index: -1; }
+
+.result-label, .result-hot-label { font-size: 0.8rem; color: #a08ab0; letter-spacing: 3px; margin-bottom: 8px; }
+.result-type { font-size: 2.6rem; background: linear-gradient(135deg, var(--pink), var(--purple)); -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: 24px; letter-spacing: 4px; font-weight: bold; filter: drop-shadow(0 2px 12px rgba(255,107,157,0.4)); }
+.result-hot { font-size: 2.4rem; font-weight: bold; background: linear-gradient(135deg, #ff6b9d, #c084fc, #ff6b9d); background-size: 200% 200%; animation: shimmer 3s ease infinite; -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: 22px; filter: drop-shadow(0 2px 8px rgba(192,132,252,0.4)); }
+@keyframes shimmer { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+.result-line { font-size: 0.95rem; color: #6b5a7a; line-height: 1.9; border-top: 1px dashed rgba(255,107,157,0.4); padding-top: 20px; }
+
+.share-link-box {
+  margin-top: 14px; padding: 12px 16px; background: rgba(255,255,255,0.9);
+  border-radius: 12px; font-size: 0.8rem; color: #7a5a8a;
+  word-break: break-all; text-align: left; border: 1px dashed var(--pink);
+}
+.share-tip { font-size: 0.8rem; color: #9a80aa; margin-top: 10px; line-height: 1.6; }
+
+.invite-label { color: var(--pink); font-size: 0.9rem; letter-spacing: 3px; margin-bottom: 12px; font-weight: 600; }
+
+.ending-show { color: var(--pink); font-size: 1rem; letter-spacing: 4px; margin-bottom: 26px; font-weight: 600; background: rgba(255,255,255,0.6); padding: 6px 20px; border-radius: 999px; backdrop-filter: blur(8px); }
+.ending-text { color: var(--deep); font-size: 1.15rem; line-height: 2.2; max-width: 440px; background: var(--glass); backdrop-filter: blur(16px); padding: 32px 28px; border-radius: 24px; border: 1.5px solid rgba(255,255,255,0.8); box-shadow: 0 10px 36px rgba(192,132,252,0.25); }
+.ending-author { display: block; text-align: right; font-size: 0.85rem; color: #9a80aa; margin-top: 14px; font-style: italic; }
+
+@media (max-width: 480px) {
+  .title { font-size: 1.5rem; }
+  .result-type { font-size: 1.9rem; letter-spacing: 3px; }
+  .result-hot { font-size: 2rem; }
+  .mode-emoji { font-size: 1.5rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="starfield" id="starfield"></div>
+<div class="moon">🌙</div>
+
+<div class="app">
+
+  <section id="page-home" class="page active">
+    <div class="magic-card">
+      <h1 class="title"><span class="sparkle">✦</span> 你们是什么类型的CP？ <span class="sparkle">✦</span></h1>
+      <p class="subtitle">选一种玩法</p>
+      <button class="mode-btn" id="btn-solo">
+        <span class="mode-emoji">🧪</span><span class="mode-name">自己测一测</span>
+        <span class="mode-desc">一个人答完，看你俩的CP类型</span>
+      </button>
+      <button class="mode-btn" id="btn-pair">
+        <span class="mode-emoji">💕</span><span class="mode-name">拉朋友一起测</span>
+        <span class="mode-desc">你答完分享给TA，看你们俩的匹配度</span>
+      </button>
+    </div>
+  </section>
+
+  <section id="page-invite" class="page">
+    <div class="magic-card">
+      <p class="invite-label">你被邀请了 ✦</p>
+      <h1 class="title"><span id="invite-name"></span> 邀请你一起做CP测试</h1>
+      <p class="subtitle">TA 选的节目是 <strong id="invite-show" style="color:var(--pink)"></strong><br>答完 8 道题，就能看到你们的匹配结果</p>
+      <button id="btn-invite-start" class="main-btn">开始答题 ✨</button>
+    </div>
+  </section>
+
+  <section id="page-name" class="page">
+    <div class="magic-card">
+      <h1 class="title"><span class="sparkle">✦</span> 你们是谁？ <span class="sparkle">✦</span></h1>
+      <p class="subtitle">先告诉我，你和TA是谁</p>
+      <input id="input-me" class="name-input" type="text" maxlength="12" placeholder="你的名字">
+      <div class="x-mark">✧ × ✧</div>
+      <input id="input-ta" class="name-input" type="text" maxlength="12" placeholder="TA的名字">
+      <button id="btn-to-show" class="main-btn">下一步 ✨</button>
+      <p class="hint" id="name-hint"></p>
+    </div>
+  </section>
+
+  <section id="page-show" class="page">
+    <div class="magic-card">
+      <h1 class="title">如果有一天</h1>
+      <p class="subtitle">你和 <span id="show-ta-name"></span> 被邀请参与节目<br>你希望是哪一个？</p>
+      <div class="show-list">
+        <button class="show-card" data-show="houhui">
+          <span class="show-name">后会有期</span>
+          <span class="show-desc">关于友谊的那一种</span>
+        </button>
+        <button class="show-card" data-show="zaijian">
+          <span class="show-name">再见爱人</span>
+          <span class="show-desc">关于各自闪耀的那一种</span>
+        </button>
+        <button class="show-card" data-show="qizi">
+          <span class="show-name">妻子的浪漫旅行</span>
+          <span class="show-desc">关于爱情的那一种</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section id="page-quiz" class="page">
+    <div class="quiz-top"><span id="quiz-progress" class="progress">1 / 8</span></div>
+    <h2 id="question-text" class="question"></h2>
+    <div id="options" class="options"></div>
+  </section>
+
+  <section id="page-share" class="page">
+    <div class="magic-card">
+      <p class="invite-label">✦ 答案已封存 ✦</p>
+      <h1 class="title">邀请 TA 来测</h1>
+      <p class="subtitle">把你的专属链接发给 TA<br>等 TA 答完，就能看到你们的匹配结果啦！</p>
+      <div id="share-result"></div>
+      <button id="btn-to-ending-a" class="main-btn ghost" style="margin-top: 20px;">先看看结尾 ✨</button>
+    </div>
+  </section>
+
+  <section id="page-result" class="page">
+    <p class="result-couple" id="result-couple"></p>
+    <div class="result-card">
+      <p class="result-label">你们的CP类型</p>
+      <h1 id="result-type" class="result-type"></h1>
+      <p class="result-hot-label">CP热度</p>
+      <p id="result-hot" class="result-hot"></p>
+      <p id="result-line" class="result-line"></p>
+    </div>
+    <button id="btn-to-ending" class="main-btn ghost">看看结尾 ✨</button>
+  </section>
+
+  <section id="page-match" class="page">
+    <p class="result-couple" id="match-couple"></p>
+    <div class="result-card">
+      <p class="result-label">你们的CP组合</p>
+      <h1 id="match-title" class="result-type"></h1>
+      <p class="result-hot-label">默契度</p>
+      <p id="match-rate" class="result-hot"></p>
+      <p id="match-desc" class="result-line"></p>
+    </div>
+    <button id="btn-match-to-ending" class="main-btn">看看结尾 ✨</button>
+  </section>
+
+  <section id="page-ending" class="page">
+    <p class="ending-show" id="ending-show"></p>
+    <p class="ending-text" id="ending-text"></p>
+    <button id="btn-restart" class="main-btn ghost">再测一次</button>
+  </section>
+
+</div>
+
+<script>
+(function makeStars() {
+  const field = document.getElementById("starfield");
+  const symbols = ["✦", "✧", "✩", "⋆", "✨", "★"];
+  for (let i = 0; i < 40; i++) {
+    const s = document.createElement("span");
+    s.className = "star";
+    s.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    s.style.left = Math.random() * 100 + "%";
+    s.style.top = Math.random() * 100 + "%";
+    s.style.fontSize = (8 + Math.random() * 14) + "px";
+    s.style.animationDelay = (Math.random() * 3) + "s";
+    s.style.animationDuration = (2 + Math.random() * 3) + "s";
+    field.appendChild(s);
+  }
+})();
+
+const QUESTIONS = [
+  {
+    text: "公司运动会·不心动挑战\n你和 {ta} 被分到一组。身后是 cpf 的起哄声，身前是唯粉的惨叫。你选择：",
+    options: [
+      { text: "全程公事公办，眼神都不给一个", type: "有缘无分", score: 1 },
+      { text: "表面淡定，趁镜头死角偷偷对 {ta} 笑了一下", type: "圣人私心", score: 3 },
+      { text: "干脆大大方方互动，气死唯粉", type: "欢喜冤家", score: 2 },
+      { text: "直接申请换组，我一个人也能赢", type: "独美", score: 0 }
+    ]
+  },
+  {
+    text: "吵架 + 合作舞台\n你和 {ta} 因为一点小事吵了，偏偏合作舞台就在下周。你打算：",
+    options: [
+      { text: "舞台上照样完美配合，下台继续冷战", type: "势均力敌", score: 2 },
+      { text: "借排练名义把话说开，顺便和好", type: "细水长流", score: 2 },
+      { text: "台上故意加一个只有对方懂的挑衅动作", type: "欢喜冤家", score: 3 },
+      { text: "舞台照上，心里想「反正我一个人也能跳」", type: "独美", score: 0 }
+    ]
+  },
+  {
+    text: "后台只剩你们两个人\n{ta} 在补妆，你：",
+    options: [
+      { text: "安静各做各的，偶尔递个东西", type: "细水长流", score: 2 },
+      { text: "凑过去抢 {ta} 的镜子，开始互怼", type: "欢喜冤家", score: 3 },
+      { text: "假装看手机，其实在偷看 {ta}", type: "圣人私心", score: 2 },
+      { text: "戴上耳机，谁也别打扰我", type: "独美", score: 0 }
+    ]
+  },
+  {
+    text: "签售会·粉丝提问\n有粉丝问你：「和 {ta} 关系怎么样？」你：",
+    options: [
+      { text: "「就同事啊，挺好的」", type: "有缘无分", score: 1 },
+      { text: "「你们猜」，然后笑", type: "欢喜冤家", score: 2 },
+      { text: "「{ta} 啊……{ta} 挺好的」（停顿了一下）", type: "圣人私心", score: 3 },
+      { text: "「我比较关注我自己」", type: "独美", score: 0 }
+    ]
+  },
+  {
+    text: "团综游戏·说 {ta} 一个缺点\n你被要求说 {ta} 的一个缺点，你：",
+    options: [
+      { text: "认真说了一个无伤大雅的小毛病", type: "细水长流", score: 2 },
+      { text: "「{ta} 缺点太多了说不完」，{ta} 立刻回敬你三条", type: "势均力敌", score: 3 },
+      { text: "想了半天说「{ta} 没什么缺点」", type: "圣人私心", score: 3 },
+      { text: "「我不太了解 {ta}」", type: "有缘无分", score: 2 }
+    ]
+  },
+  {
+    text: "深夜吃饭被拍·热搜上了\n你和 {ta} 被拍到深夜一起吃饭，热搜挂了半天。外界都在猜，但你们自己知道这只是好朋友的一顿饭。你对外会怎么展现？",
+    options: [
+      { text: "不回应，不点赞，不删帖。私下见面照旧，像什么都没发生", type: "细水长流", score: 3 },
+      { text: "发一条只有 {ta} 看得懂的动态，别人在猜，{ta} 一眼就懂", type: "烂人真心", score: 3 },
+      { text: "下次同台照样大大方方打招呼、开玩笑，完全不避嫌", type: "欢喜冤家", score: 2 },
+      { text: "第二天见面第一句话是「你请客啊，热搜都替你上了」，{ta} 回你一句「凭什么」", type: "势均力敌", score: 2 }
+    ]
+  },
+  {
+    text: "演唱会结束·后台\n{ta} 在后台哭了，你：",
+    options: [
+      { text: "递纸巾，什么都不说，坐在旁边", type: "细水长流", score: 3 },
+      { text: "「哭什么哭，妆花了更难看」（然后帮 {ta} 擦）", type: "欢喜冤家", score: 2 },
+      { text: "把 {ta} 拉进怀里，挡住所有人的视线", type: "烂人真心", score: 3 },
+      { text: "我不太会处理这种场面，先走了", type: "独美", score: 0 }
+    ]
+  },
+  {
+    text: "海外行程·分到同一间房\n你和 {ta} 被分到同一间房，你：",
+    options: [
+      { text: "各睡各的，睡前聊两句就关灯", type: "细水长流", score: 2 },
+      { text: "抢被子抢枕头，闹到半夜被隔壁投诉", type: "欢喜冤家", score: 2 },
+      { text: "关灯之后聊了很多平时不会说的话", type: "烂人真心", score: 3 },
+      { text: "我申请换房，一个人睡比较踏实", type: "独美", score: 0 }
+    ]
+  }
+];
+
+const RESULTS = {
+  "细水长流": "别人以为你们只是同事，只有你们知道，每天的晚安从来没断过。",
+  "欢喜冤家": "嘴上说着「谁要跟你好」，身体却很诚实地坐到了同一桌。",
+  "烂人真心": "所有人都觉得你俩不配，只有你俩知道对方兜里揣着几颗糖。",
+  "圣人私心": "对全世界都客气，唯独对 {ta}，你藏不住那点偏袒。",
+  "有缘无分": "什么都对，就是差一点。差的那一点，叫时机。",
+  "势均力敌": "谁也不服谁，但谁也没真的走开。",
+  "水仙": "不是没人要，是没人配。"
+};
+
+const ENDINGS = {
+  houhui: {
+    show: "后会有期",
+    text: "可进可出，若即若离，可爱可怨，可聚而不会散，才是最天长地久的一种好朋友。",
+    author: "——三毛《说朋道友》"
+  },
+  zaijian: {
+    show: "再见爱人",
+    text: "不必行色匆匆，不必光芒四射，不必成为别人，只需做自己。",
+    author: "——弗吉尼亚·伍尔夫《一间自己的房间》"
+  },
+  qizi: {
+    show: "妻子的浪漫旅行",
+    text: "于千万人之中遇见你所遇见的人，于千万年之中，时间的无涯的荒野里，没有早一步，也没有晚一步，刚巧赶上了。",
+    author: "——张爱玲《爱》"
+  }
+};
+
+const SOLO_THRESHOLD = 4;
+
+let state = {
+  mode: "solo",
+  me: "", ta: "", show: "",
+  current: 0,
+  answers: [],
+  scores: {},
+  totalScore: 0,
+  soloCount: 0,
+  inviterData: null
+};
+
+function showPage(id) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function encodeShareData(obj) {
+  const json = JSON.stringify(obj);
+  const bytes = new TextEncoder().encode(json);
+  let binary = "";
+  bytes.forEach(b => binary += String.fromCharCode(b));
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function decodeShareData(str) {
+  const padded = str.replace(/-/g, "+").replace(/_/g, "/");
+  const binary = atob(padded);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
+document.getElementById("btn-solo").addEventListener("click", () => {
+  state.mode = "solo";
+  resetState();
+  showPage("page-name");
+});
+
+document.getElementById("btn-pair").addEventListener("click", () => {
+  state.mode = "pair";
+  resetState();
+  showPage("page-name");
+});
+
+function resetState() {
+  state.me = ""; state.ta = ""; state.show = "";
+  state.current = 0; state.answers = []; state.scores = {};
+  state.totalScore = 0; state.soloCount = 0;
+  document.getElementById("input-me").value = "";
+  document.getElementById("input-ta").value = "";
+  document.getElementById("name-hint").textContent = "";
+  document.getElementById("share-result").innerHTML = "";
+}
+
+document.getElementById("btn-to-show").addEventListener("click", () => {
+  const me = document.getElementById("input-me").value.trim();
+  const ta = document.getElementById("input-ta").value.trim();
+  if (!me || !ta) {
+    document.getElementById("name-hint").textContent = "✦ 两个名字都要填哦 ✦";
+    return;
+  }
+  state.me = me;
+  state.ta = ta;
+  document.getElementById("show-ta-name").textContent = ta;
+  showPage("page-show");
+});
+
+document.querySelectorAll(".show-card").forEach(card => {
+  card.addEventListener("click", () => {
+    state.show = card.dataset.show;
+    startQuiz();
+  });
+});
+
+function replaceTa(str, taName) {
+  return str.replace(/\{ta\}/g, taName || state.ta);
+}
+
+function startQuiz() {
+  state.current = 0;
+  state.answers = [];
+  state.scores = {};
+  state.totalScore = 0;
+  state.soloCount = 0;
+  renderQuestion();
+  showPage("page-quiz");
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[state.current];
+  document.getElementById("quiz-progress").textContent = `${state.current + 1} / ${QUESTIONS.length} ✦`;
+  document.getElementById("question-text").textContent = replaceTa(q.text);
+  const optionsBox = document.getElementById("options");
+  optionsBox.innerHTML = "";
+  q.options.forEach((opt, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "option";
+    btn.textContent = replaceTa(opt.text);
+    btn.addEventListener("click", () => selectOption(idx, opt));
+    optionsBox.appendChild(btn);
+  });
+}
+
+function selectOption(idx, opt) {
+  state.answers.push(idx);
+  state.totalScore += opt.score;
+  state.scores[opt.type] = (state.scores[opt.type] || 0) + 1;
+  if (opt.type === "独美") state.soloCount++;
+  state.current++;
+  if (state.current < QUESTIONS.length) {
+    renderQuestion();
+  } else {
+    if (state.inviterData) {
+      showMatchResult();
+    } else if (state.mode === "pair") {
+      showSharePage();
+    } else {
+      showOwnResult();
+    }
+  }
+}
+
+function calcOwnResult() {
+  if (state.soloCount >= SOLO_THRESHOLD) {
+    return { type: "水仙", hot: 0 };
+  }
+  let bestType = null, bestCount = -1, bestScoreSum = -1;
+  for (const type in state.scores) {
+    if (type === "独美") continue;
+    const count = state.scores[type];
+    const scoreSum = state.answers.reduce((sum, idx, i) => {
+      const opt = QUESTIONS[i].options[idx];
+      return opt.type === type ? sum + opt.score : sum;
+    }, 0);
+    if (count > bestCount || (count === bestCount && scoreSum > bestScoreSum)) {
+      bestType = type; bestCount = count; bestScoreSum = scoreSum;
+    }
+  }
+  const maxScore = QUESTIONS.length * 3;
+  const hot = Math.round(10 + (state.totalScore / maxScore) * 89);
+  return { type: bestType, hot: hot };
+}
+
+function showOwnResult() {
+  const result = calcOwnResult();
+  document.getElementById("result-couple").textContent = `✦ ${state.me} × ${state.ta} ✦`;
+  document.getElementById("result-type").textContent = result.type;
+  document.getElementById("result-hot").textContent = result.hot + "%";
+  document.getElementById("result-line").textContent = replaceTa(RESULTS[result.type]);
+  showPage("page-result");
+}
+
+// 分享页逻辑（兼容手机端）
+function showSharePage() {
+  const data = { m: state.me, t: state.ta, s: state.show, a: state.answers };
+  const encoded = encodeShareData(data);
+  
+  // 如果是本地文件，提示部署
+  if (location.protocol === "file:") {
+    document.getElementById("share-result").innerHTML = `
+      <div class="share-link-box">
+        ⚠️ 你现在是用本地文件打开的网页，链接发给别人是打不开的。<br><br>
+        请确保网页已经部署到 GitHub Pages 等服务器上。
+      </div>`;
+    showPage("page-share");
+    return;
+  }
+
+  const shareUrl = `${location.origin}${location.pathname}?d=${encoded}`;
+
+  document.getElementById("share-result").innerHTML = `
+    <div class="share-link-box" style="padding: 16px; text-align: left;">
+      <p style="margin-bottom: 10px; font-weight: bold; color: #ff6b9d;">👇 请全选复制下面这段链接发给 TA：</p>
+      <input type="text" id="final-share-url" value="${shareUrl}" readonly style="width: 100%; padding: 10px; border: 1px solid #ff6b9d; border-radius: 8px; margin-bottom: 10px; font-size: 12px; color: #333; background: #fff;" />
+      <button id="btn-manual-copy" class="main-btn" style="margin-top: 0; padding: 10px; font-size: 14px; width: 100%;">📋 一键复制链接</button>
+      <p class="share-tip" style="margin-top: 12px; font-size: 12px; color: #e85a8a;">⚠️ 如果朋友在微信里打不开，<br>请提醒她：点右上角「···」->「在浏览器打开」</p>
+    </div>`;
+
+  document.getElementById("btn-manual-copy").addEventListener("click", () => {
+    const input = document.getElementById("final-share-url");
+    input.select();
+    input.setSelectionRange(0, 99999);
+    try {
+      document.execCommand("copy");
+      alert("✅ 复制成功！现在可以去发给朋友啦~");
+    } catch (err) {
+      alert("复制失败，请长按上面的框手动全选复制哦~");
+    }
+  });
+
+  showPage("page-share");
+}
+
+function calcTypeFromAnswers(answers) {
+  const scores = {};
+  let soloCount = 0;
+  let totalScore = 0;
+  answers.forEach((idx, i) => {
+    const opt = QUESTIONS[i].options[idx];
+    scores[opt.type] = (scores[opt.type] || 0) + 1;
+    totalScore += opt.score;
+    if (opt.type === "独美") soloCount++;
+  });
+  if (soloCount >= SOLO_THRESHOLD) return { type: "水仙", hot: 0 };
+  let bestType = null, bestCount = -1, bestScoreSum = -1;
+  for (const type in scores) {
+    if (type === "独美") continue;
+    const count = scores[type];
+    const scoreSum = answers.reduce((sum, idx, i) => {
+      const opt = QUESTIONS[i].options[idx];
+      return opt.type === type ? sum + opt.score : sum;
+    }, 0);
+    if (count > bestCount || (count === bestCount && scoreSum > bestScoreSum)) {
+      bestType = type; bestCount = count; bestScoreSum = scoreSum;
+    }
+  }
+  const maxScore = QUESTIONS.length * 3;
+  const hot = Math.round(10 + (totalScore / maxScore) * 89);
+  return { type: bestType, hot: hot };
+}
+
+function getMatchResult(typeA, typeB) {
+  const groups = {
+    "细水长流": "calm", "圣人私心": "calm",
+    "欢喜冤家": "noisy", "势均力敌": "noisy",
+    "烂人真心": "pain", "有缘无分": "pain"
+  };
+
+  if (typeA === "水仙" && typeB === "水仙") {
+    return { title: "水仙 × 水仙", desc: "两个都觉得没人配得上自己的人相遇了——绝配，绝在你们只爱自己。" };
+  }
+  if (typeA === "水仙" || typeB === "水仙") {
+    const other = typeA === "水仙" ? typeB : typeA;
+    return { title: `水仙 × ${other}`, desc: `一个觉得谁也配不上自己，一个偏偏撞了进来。${other}啊，你拿什么打动一颗只爱自己的心？` };
+  }
+
+  if (typeA === typeB) {
+    const sameType = {
+      "细水长流": "双倍的温柔，双倍的安心。你们把日子过成了最舒服的样子。",
+      "欢喜冤家": "双倍的快乐，双倍的热闹。你们眼里只有彼此，却死活不承认。",
+      "烂人真心": "负负得正。两个看起来不怎么样的人，在彼此眼里都是例外。",
+      "圣人私心": "对外都是完美人设，对内都懂对方藏起来的那一点偏袒。",
+      "有缘无分": "最懂彼此心事的两个人，偏偏最不敢先开口。",
+      "势均力敌": "谁也不服谁，但谁也离不开谁。你们是彼此唯一的对手，也是唯一的柔软。"
+    };
+    return { title: `${typeA} × ${typeB}`, desc: sameType[typeA] };
+  }
+
+  const key = [groups[typeA], groups[typeB]].sort().join("-");
+  const combo = {
+    "calm-calm": "你们安静、克制，又懂彼此。不吵不闹的关系，反而走得最远。",
+    "noisy-noisy": "两个人都不是省油的灯，但偏偏对方的火只有你能灭。",
+    "pain-pain": "痛感加倍。你们之间的拉扯，旁人看不懂，但你们停不下来。",
+    "calm-noisy": "一个闹，一个笑。你能接住 TA 所有的疯，TA 能拉你出来疯一疯。",
+    "calm-pain": "一个治愈，一个被治愈。你们的关系，是把对方的伤口慢慢缝起来。",
+    "noisy-pain": "越吵越痛，越痛越分不开。你们把在意藏在刺里，把心软藏在狠话里。"
+  };
+  return { title: `${typeA} × ${typeB}`, desc: combo[key] };
+}
+
+function calcMatchRate(answersA, answersB) {
+  let same = 0;
+  for (let i = 0; i < QUESTIONS.length; i++) {
+    if (answersA[i] === answersB[i]) same++;
+  }
+  return Math.round((same / QUESTIONS.length) * 100);
+}
+
+function showMatchResult() {
+  const inviter = state.inviterData;
+  const resultA = calcTypeFromAnswers(inviter.a);
+  const resultB = calcOwnResult();
+  const match = getMatchResult(resultA.type, resultB.type);
+  const rate = calcMatchRate(inviter.a, state.answers);
+
+  document.getElementById("match-couple").textContent = `✦ ${inviter.m} × ${inviter.t} ✦`;
+  document.getElementById("match-title").textContent = match.title;
+  document.getElementById("match-rate").textContent = rate + "%";
+  document.getElementById("match-desc").textContent = match.desc;
+
+  showPage("page-match");
+}
+
+document.getElementById("btn-to-ending").addEventListener("click", () => {
+  showEnding(state.show);
+});
+document.getElementById("btn-to-ending-a").addEventListener("click", () => {
+  showEnding(state.show);
+});
+document.getElementById("btn-match-to-ending").addEventListener("click", () => {
+  showEnding(state.inviterData ? state.inviterData.s : state.show);
+});
+
+function showEnding(showKey) {
+  const ending = ENDINGS[showKey];
+  document.getElementById("ending-show").textContent = "✦ " + ending.show + " ✦";
+  document.getElementById("ending-text").innerHTML = `${ending.text}<span class="ending-author">${ending.author}</span>`;
+  showPage("page-ending");
+}
+
+document.getElementById("btn-restart").addEventListener("click", () => {
+  resetState();
+  state.inviterData = null;
+  if (location.search) {
+    history.replaceState({}, "", location.pathname);
+  }
+  showPage("page-home");
+});
+
+(function init() {
+  const params = new URLSearchParams(location.search);
+  const d = params.get("d");
+  if (d) {
+    try {
+      const data = decodeShareData(d);
+      state.inviterData = data;
+      state.me = data.t;
+      state.ta = data.m;
+      state.show = data.s;
+      document.getElementById("invite-name").textContent = data.m;
+      document.getElementById("invite-show").textContent = ENDINGS[data.s].show;
+      showPage("page-invite");
+      return;
+    } catch (e) {
+      console.error("分享数据解析失败", e);
+    }
+  }
+  showPage("page-home");
+})();
+
+document.getElementById("btn-invite-start").addEventListener("click", () => {
+  startQuiz();
+});
+</script>
+</body>
+</html>
